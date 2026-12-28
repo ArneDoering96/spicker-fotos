@@ -1,0 +1,20 @@
+name: Fotos holen
+on:
+  workflow_dispatch:
+    inputs:
+      minuten: {description: Höchstdauer in Minuten, default: "330"}
+      anzahl: {description: Höchstens so viele Fotos, default: "5000"}
+permissions:
+  contents: write
+concurrency: holen
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MINUTEN: ${{ inputs.minuten }}
+      ANZAHL: ${{ inputs.anzahl }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u werkzeug/holen.py "$MINUTEN" "$ANZAHL"
