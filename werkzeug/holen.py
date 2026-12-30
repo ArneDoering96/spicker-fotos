@@ -1,8 +1,8 @@
 """Holt fehlende Fotos nacheinander von Wikimedia Commons: eine Verbindung, 7 Sekunden Abstand, Retry-After gilt immer.
-Alle 100 Fotos wandert ein Paket in das Release "roh", damit ein Abbruch nichts kostet."""
+Alle 100 Fotos wandert ein Paket in das Release "roh-sachtexte", damit ein Abbruch nichts kostet."""
 import json, os, subprocess, sys, time, urllib.error, urllib.request, zipfile
 
-AGENT = "SpickerLernkarten/0.5 (private, non-commercial flashcard app; slow one-time fetch)"
+AGENT = "flashcard-image-fetch/1.0 (non-commercial; slow one-time fetch)"
 ABSTAND = 7
 ende = time.time() + float(sys.argv[1]) * 60
 hoechstens = int(sys.argv[2])
@@ -12,9 +12,9 @@ def gh(*a, pruefen=True):
     return subprocess.run(["gh", *a], check=pruefen, capture_output=True, text=True)
 
 
-if gh("release", "view", "roh", pruefen=False).returncode:
-    gh("release", "create", "roh", "--prerelease", "--title", "Rohfotos", "--notes", "Zwischenstand, nicht für die App.")
-gh("release", "download", "roh", "-p", "fertig.txt", "--clobber", pruefen=False)
+if gh("release", "view", "roh-sachtexte", pruefen=False).returncode:
+    gh("release", "create", "roh-sachtexte", "--prerelease", "--title", "Rohfotos für Sachtexte", "--notes", "Zwischenstand, nicht für die App.")
+gh("release", "download", "roh-sachtexte", "-p", "fertig.txt", "--clobber", pruefen=False)
 fertig = open("fertig.txt").read().split() if os.path.exists("fertig.txt") else []
 fotos = json.load(open("fotos.json"))["fotos"]
 offen = [f for f in fotos if f not in set(fertig)]
@@ -29,10 +29,10 @@ def ablegen():
     with zipfile.ZipFile(name, "w", zipfile.ZIP_STORED) as z:
         for f, d in stapel.items():
             z.writestr(f, d)
-    gh("release", "upload", "roh", name)
+    gh("release", "upload", "roh-sachtexte", name)
     fertig.extend(stapel)
     open("fertig.txt", "w").write("\n".join(fertig))
-    gh("release", "upload", "roh", "fertig.txt", "--clobber")
+    gh("release", "upload", "roh-sachtexte", "fertig.txt", "--clobber")
     print(time.strftime("%T"), "abgelegt", len(fertig), "von", len(fotos), flush=True)
     os.remove(name)
     stapel.clear()
